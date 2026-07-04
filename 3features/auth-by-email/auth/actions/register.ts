@@ -7,6 +7,7 @@ import { Prisma } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { redis } from "@/5shared/lib/redis/redis";
 import { checkTokenBucket, getClientIp, RATE_LIMITS } from "@/5shared/lib/rateLimit";
+import { ErrorCode } from "@/5shared/lib/errors";
 
 export async function registerUser(data: RegisterFormData): Promise<ActionResult> {
   try {
@@ -14,7 +15,7 @@ export async function registerUser(data: RegisterFormData): Promise<ActionResult
     if (ip === "unknown" && process.env.NODE_ENV === "production") {
       return {
         status: "error",
-        message: "Невозможно определить IP адрес. Попробуйте позже."
+        errorCode: ErrorCode.UNKNOWN_IP,
       };
     }
 
@@ -24,7 +25,7 @@ export async function registerUser(data: RegisterFormData): Promise<ActionResult
     if (!isAllowed) {
       return {
         status: "error",
-        message: "Слишком много попыток регистрации. Попробуйте позже."
+        errorCode: ErrorCode.RATE_LIMIT_EXCEEDED,
       };
     }
 
@@ -43,9 +44,9 @@ export async function registerUser(data: RegisterFormData): Promise<ActionResult
 
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return { status: "error", message: "Этот логин уже занят" };
+      return { status: "error", errorCode: ErrorCode.LOGIN_TAKEN };
     }
 
-    return { status: "error", message: "Что-то пошло не так" };
+    return { status: "error", errorCode: ErrorCode.SOMETHING_WRONG };
   }
 }

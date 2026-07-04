@@ -5,10 +5,12 @@ import { registerUser } from "@/3features/auth-by-email/auth/actions/register";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 import { useRouter } from "@/5shared/navigation";
+import { useErrorTranslation } from "@/5shared/lib/errors";
 
 export function useRegister() {
   const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
+  const translateError = useErrorTranslation();
 
   const {
     register,
@@ -25,7 +27,7 @@ export function useRegister() {
     const result = await registerUser(data)
 
     if (result.status === "error") {
-      setServerError(result.message)
+      setServerError(translateError(result.errorCode))
       return
     }
 

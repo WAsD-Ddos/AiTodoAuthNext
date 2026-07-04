@@ -4,5 +4,10 @@
   "somethingWrong": "Something went wrong",
   "banFailed": "Failed to ban user",
   "unbanFailed": "Failed to unban user",
-  "deleteFailed": "Failed to delete task"
+  "deleteFailed": "Failed to delete task",
+  "loginTaken": "This login is already taken",
+  "notFoundOrNoAccess": "Task not found or no access",
+  "checkStatusFailed": "Error checking status",
+  "rateLimitExceeded": "Too many registration attempts. Please try again later",
+  "unknownIp": "Unable to determine IP address. Please try again later"
 }

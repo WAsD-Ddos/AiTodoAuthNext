@@ -3,6 +3,7 @@
 import { prisma } from "@/prisma/client";
 import { redis } from "@/5shared/lib/redis/redis";
 import { ActionResult } from "@/5shared/lib/types/action-result";
+import { ErrorCode } from "@/5shared/lib/errors";
 
 /**
  * Проверяет статус бана пользователя по логину (БЕЗ пароля)
@@ -33,7 +34,7 @@ export async function checkLoginStatus(
     console.error("Error checking login status:", error);
     return {
       status: "error",
-      message: "Ошибка проверки статуса",
+      errorCode: ErrorCode.CHECK_STATUS_FAILED,
     };
   }
 }
