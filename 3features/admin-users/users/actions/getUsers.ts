@@ -1,11 +1,11 @@
 "use server";
 
 import { getServerSession } from "next-auth";
-import { getTranslations } from "next-intl/server";
 import { authOptions } from "@/5shared/lib/auth/authOptions";
 import { prisma } from "@/prisma/client";
 import { ActionSuccess, ActionError } from "@/5shared/lib/types/action-result";
 import { redis } from "@/5shared/lib/redis/redis";
+import { ErrorCode } from "@/5shared/lib/errors";
 
 const CACHE_KEY = "admin:users";
 const CACHE_TTL = 3600;
@@ -19,16 +19,15 @@ export type UserItem = {
 };
 
 export async function getUsers(): Promise<ActionSuccess<UserItem[]> | ActionError> {
-  const t = await getTranslations('Errors');
   const session = await getServerSession(authOptions);
 
   
   if (!session?.user) {
-    return { status: "error", message: t('unauthorized') };
+    return { status: "error", errorCode: ErrorCode.UNAUTHORIZED };
   }
 
   if (session.user?.role !== "ADMIN") {
-    return { status: "error", message: t('forbidden') };
+    return { status: "error", errorCode: ErrorCode.FORBIDDEN };
   }
 
   try {
@@ -51,6 +50,6 @@ export async function getUsers(): Promise<ActionSuccess<UserItem[]> | ActionErro
 
     return { status: "success", data: users };
   } catch {
-    return { status: "error", message: t('somethingWrong') };
+    return { status: "error", errorCode: ErrorCode.SOMETHING_WRONG };
   }
 }

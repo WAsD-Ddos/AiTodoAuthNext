@@ -8,12 +8,13 @@ import { TodoItem } from "@entities/todo";
 import { UpdateTodoFormData } from "@features/todo-crud/todo/updateTodo/UpdateTodo.type";
 import { revalidatePath } from "next/cache";
 import { redis } from "@/5shared/lib/redis/redis";
+import { ErrorCode } from "@/5shared/lib/errors";
 
 export async function updateTodo(id: number, data: UpdateTodoFormData): Promise<ActionResult<TodoItem>> {
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.id) {
-    return { status: "error", message: "Не авторизован" };
+    return { status: "error", errorCode: ErrorCode.UNAUTHORIZED };
   }
 
   if (session.user.isBanned) {
@@ -37,6 +38,6 @@ export async function updateTodo(id: number, data: UpdateTodoFormData): Promise<
     await redis.del(`user:todos:${session.user.id}`);
     return { status: "success", data: todo };
   } catch {
-    return { status: "error", message: "Задача не найдена или нет доступа" };
+    return { status: "error", errorCode: ErrorCode.NOT_FOUND_OR_NO_ACCESS };
   }
 }

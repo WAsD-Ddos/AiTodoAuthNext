@@ -1,25 +1,24 @@
 "use server";
 
 import { getServerSession } from "next-auth";
-import { getTranslations } from "next-intl/server";
 import { authOptions } from "@/5shared/lib/auth/authOptions";
 import { prisma } from "@/prisma/client";
 import { ActionResult } from "@/5shared/lib/types/action-result";
 import { redis } from "@/5shared/lib/redis/redis";
+import { ErrorCode } from "@/5shared/lib/errors";
 
 export async function banUser(
   userId: number,
   durationSeconds?: number,
 ): Promise<ActionResult<void>> {
-  const t = await getTranslations('Errors');
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
-    return { status: "error", message: t('unauthorized') };
+    return { status: "error", errorCode: ErrorCode.UNAUTHORIZED };
   }
 
   if (session.user.role !== "ADMIN") {
-    return { status: "error", message: t('forbidden') };
+    return { status: "error", errorCode: ErrorCode.FORBIDDEN };
   }
 
   try {
@@ -47,6 +46,6 @@ const updated = await prisma.user.update({
     await redis.del("admin:users");
     return { status: "success" };
   } catch {
-    return { status: "error", message: t('banFailed') };
+    return { status: "error", errorCode: ErrorCode.BAN_FAILED };
   }
 }

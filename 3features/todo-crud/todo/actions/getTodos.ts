@@ -6,6 +6,7 @@ import { prisma } from "@/prisma/client";
 import { ActionSuccess, ActionError } from "@/5shared/lib/types/action-result";
 import { TodoItem } from "@entities/todo";
 import { redis } from "@/5shared/lib/redis/redis";
+import { ErrorCode } from "@/5shared/lib/errors";
 
 const CACHE_TTL = 300;
 
@@ -13,7 +14,7 @@ export async function getTodos(): Promise<ActionSuccess<TodoItem[]> | ActionErro
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.id) {
-    return { status: "error", message: "Не авторизован" };
+    return { status: "error", errorCode: ErrorCode.UNAUTHORIZED };
   }
 
   const cacheKey = `user:todos:${session.user.id}`;
@@ -33,6 +34,6 @@ export async function getTodos(): Promise<ActionSuccess<TodoItem[]> | ActionErro
 
     return { status: "success", data: todos };
   } catch {
-    return { status: "error", message: "Что-то пошло не так" };
+    return { status: "error", errorCode: ErrorCode.SOMETHING_WRONG };
   }
 }

@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "next-auth/react";
 import { createTodoSchema, CreateTodoFormData } from "./CreateTodo.type";
 import { createTodo } from "@features/todo-crud/todo/actions/createTodo";
+import { useErrorTranslation } from "@/5shared/lib/errors";
 
 type Options = {
   onSuccess: () => void;
@@ -14,6 +15,7 @@ type Options = {
 export function useCreateTodo({ onSuccess }: Options) {
   const [serverError, setServerError] = useState<string | null>(null);
   const { update } = useSession();
+  const translateError = useErrorTranslation();
 
   const {
     register,
@@ -34,7 +36,7 @@ export function useCreateTodo({ onSuccess }: Options) {
     } else if (result.status === "banned") {
       await update(); // Перечитает сессию с сервера, Redirector увидит isBanned
     } else {
-      setServerError(result.message);
+      setServerError(translateError(result.errorCode));
     }
   });
 

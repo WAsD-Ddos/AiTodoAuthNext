@@ -1,17 +1,14 @@
 import { useTranslations } from 'next-intl';
 import { getUsers } from "@features/admin-users/users/actions/getUsers";
 import { UserListClient } from "./UserListClient";
+import { UserListError } from "./UserListError";
 
 export async function UserList() {
   const t = useTranslations('UserList');
   const result = await getUsers();
 
   if (result.status === "error") {
-    return (
-      <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded text-red-700">
-        {result.message}
-      </div>
-    );
+    return <UserListError errorCode={result.errorCode} />;
   }
 
   if (!result.data || result.data.length === 0) {
